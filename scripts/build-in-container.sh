@@ -30,6 +30,14 @@ export PATH="$JAVA_HOME/bin:$PATH"
 
 cd /cm12
 
+# The device tree must sit exactly at device/lge/e510: product_config.mk looks
+# for device/*/e510/cm.mk when CM_BUILD=e510, and Build/make picks up
+# device/*/*/vendorsetup.sh from the top of the tree.
+ls -la device/lge
+test -f device/lge/e510/cm.mk
+test -f vendor/lge/e510/e510-vendor.mk
+test ! -d device/lge/e510/e510
+
 # Record what is actually being built for the GPL buildinfo artifact.
 {
   echo "android_branch=cm-12.0"
