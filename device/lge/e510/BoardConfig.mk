@@ -37,6 +37,11 @@ BOARD_FLASH_BLOCK_SIZE             := 0
 
 TARGET_USERIMAGES_USE_EXT4 := true
 
+# Publish raw ext4 images: they are installed with CWM's flash_image, which
+# writes the file byte for byte to the MTD partition.  The default sparse
+# ("-s") image cannot be flashed that way.
+TARGET_USERIMAGES_SPARSE_EXT_DISABLED := true
+
 # We install the system image ourselves (raw ext4 on mtdblock1), so the CM
 # "squisher" PNG optimiser is not needed and only makes the build fragile.
 TARGET_SYSTEMIMAGE_USE_SQUISHER := false
