@@ -1,0 +1,89 @@
+# GPL compliance
+
+This repository produces and distributes `boot.img` for the LG Optimus Hub
+(E510 / `univa`).  `boot.img` contains a Linux kernel licensed under the GNU
+General Public License, version 2 only (`GPL-2.0`).  This file identifies the
+complete corresponding source code for every published image.
+
+## Kernel source
+
+| Item | Value |
+|------|-------|
+| Repository | https://github.com/androidarmv6/android_kernel_lge_msm7x27-3.0.x |
+| Branch | `cm-12.0` |
+| Local path in the build tree | `kernel/lge/msm7x27-3.0.x` |
+| Defconfig | `arch/arm/configs/cyanogenmod_e510_defconfig` |
+| Kernel version | Linux 3.0.x (LG/Qualcomm msm7x27 tree) |
+
+The kernel is built **unmodified** from that branch.  The build does not apply
+any patches and does not edit the defconfig, so the upstream branch plus the
+defconfig named above is the complete corresponding source.
+
+### Exact commit
+
+The exact commit used for an image is not hard-coded here (it changes whenever
+the upstream branch moves).  Every CI run publishes a `BUILDINFO.txt` next to
+the images containing:
+
+```
+kernel_repo=...
+kernel_branch=cm-12.0
+kernel_commit=<full 40-character SHA-1>
+kernel_defconfig=arch/arm/configs/cyanogenmod_e510_defconfig
+kernel_defconfig_sha256=<sha256 of the defconfig>
+kernel_local_changes=0
+```
+
+`kernel_local_changes=0` proves that the kernel tree was clean when the image
+was built, i.e. the published commit is exactly what produced the binary.
+
+To reproduce:
+
+```sh
+git clone https://github.com/androidarmv6/android_kernel_lge_msm7x27-3.0.x
+cd android_kernel_lge_msm7x27-3.0.x
+git checkout <kernel_commit from BUILDINFO.txt>
+make O=out ARCH=arm cyanogenmod_e510_defconfig
+make O=out ARCH=arm CROSS_COMPILE=arm-eabi- -j4 zImage modules
+```
+
+## Android userspace source
+
+`system.img` is built from the `androidarmv6` CM 12.0 manifest:
+
+* Manifest: https://github.com/androidarmv6/android (`cm-12.0`)
+* Local manifest used by CI: `manifests/local.xml` in this repository
+* Device tree: `device/lge/e510` in this repository
+* Shared trees from `androidarmv6`:
+  `device/lge/msm7x27-common`, `device/qcom/msm7x27`,
+  `vendor/lge`, `vendor/qcom/msm7x27`
+
+The AOSP/CM userspace is Apache-2.0 and other free licences; the GPL-covered
+parts relevant to the boot image are the kernel and the `wireless.ko` module
+built from the same kernel tree.
+
+## Build scripts
+
+* `.github/workflows/build.yml` – CI entry point
+* `scripts/build-in-container.sh` – the exact commands used inside `ubuntu:14.04`
+* `scripts/verify-images.py` – image size / header checks
+
+The CI build records the commit of the device tree repository as
+`device_tree_commit` in `BUILDINFO.txt`, so the build scripts and device
+configuration used for an image can be retrieved with
+`git checkout <device_tree_commit>`.
+
+## Proprietary files (not GPL)
+
+`vendor/lge/e510/proprietary` contains binary blobs extracted from the stock
+LG E510 Android 2.3.6 firmware (RIL, camera, sensors, Wi-Fi/BT firmware,
+DSP/OMX).  These are **not** GPL software; they are redistributed for
+interoperability with the hardware, as is customary for community device
+trees.  They are not linked into the kernel.
+
+## Contact
+
+Source for every published image is available at the URLs above and is
+reproducible with the scripts in this repository.  If a specific image must be
+matched, use the `kernel_commit` and `device_tree_commit` values from its
+`BUILDINFO.txt`.

@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Local manifest for the cm-12.0 androidarmv6 tree (LG E510 / univa).
+
+  * The upstream default.xml references two repositories that no longer exist
+    on GitHub, which aborts "repo sync":
+        androidarmv6/android_external_chromium_org   (404)
+        cyngn/android_vendor_cyngn                   (404)
+    They are removed here.  Chromium's WebView cannot be built on this ARMv6
+    tree anyway; the build products only need the prebuilt WebView APK that
+    vendor/cm ships (if any).
+
+  * The remaining chromium_org sub-projects, the darwin and linux-mips
+    prebuilts are dropped as well: they are irrelevant for a Linux/ARM host
+    and cost several GB of sync time and disk on the CI runner.
+
+  * The E510 device/vendor trees, the shared msm7x27 trees and the 3.0.x
+    GPL kernel are added explicitly.  The kernel source is pinned by the
+    cm-12.0 branch of androidarmv6/android_kernel_lge_msm7x27-3.0.x; the
+    exact commit that was built is recorded in the buildinfo artifact of
+    every CI run (see GPL-COMPLIANCE.md).
+-->
+<manifest>
+  <!-- Projects that no longer exist upstream (repo sync would abort). -->
+  <remove-project name="androidarmv6/android_external_chromium_org" />
+  <remove-project name="cyngn/android_vendor_cyngn" />
+  <remove-project name="platform/external/chromium_org/sdch/open-vcdiff" />
+  <remove-project name="platform/external/chromium_org/testing/gtest" />
+  <remove-project name="platform/external/chromium_org/third_party/WebKit" />
+  <remove-project name="platform/external/chromium_org/third_party/angle" />
+  <remove-project name="platform/external/chromium_org/third_party/brotli/src" />
+  <remove-project name="platform/external/chromium_org/third_party/eyesfree/src/android/java/src/com/googlecode/eyesfree/braille" />
+  <remove-project name="platform/external/chromium_org/third_party/freetype" />
+  <remove-project name="platform/external/chromium_org/third_party/icu" />
+  <remove-project name="platform/external/chromium_org/third_party/leveldatabase/src" />
+  <remove-project name="platform/external/chromium_org/third_party/libaddressinput/src" />
+  <remove-project name="platform/external/chromium_org/third_party/libjingle/source/talk" />
+  <remove-project name="platform/external/chromium_org/third_party/libjpeg_turbo" />
+  <remove-project name="platform/external/chromium_org/third_party/libphonenumber/src/phonenumbers" />
+  <remove-project name="platform/external/chromium_org/third_party/libphonenumber/src/resources" />
+  <remove-project name="platform/external/chromium_org/third_party/libsrtp" />
+  <remove-project name="platform/external/chromium_org/third_party/libvpx" />
+  <remove-project name="platform/external/chromium_org/third_party/libyuv" />
+  <remove-project name="platform/external/chromium_org/third_party/mesa/src" />
+  <remove-project name="platform/external/chromium_org/third_party/openmax_dl" />
+  <remove-project name="CyanogenMod/android_external_chromium_org_third_party_openssl" />
+  <remove-project name="platform/external/chromium_org/third_party/opus/src" />
+  <remove-project name="platform/external/chromium_org/third_party/ots" />
+  <remove-project name="platform/external/chromium_org/third_party/sfntly/cpp/src" />
+  <remove-project name="platform/external/chromium_org/third_party/skia" />
+  <remove-project name="platform/external/chromium_org/third_party/smhasher/src" />
+  <remove-project name="platform/external/chromium_org/third_party/usrsctp/usrsctplib" />
+  <remove-project name="platform/external/chromium_org/third_party/webrtc" />
+  <remove-project name="platform/external/chromium_org/third_party/yasm/source/patched-yasm" />
+  <remove-project name="platform/external/chromium_org/tools/grit" />
+  <remove-project name="platform/external/chromium_org/tools/gyp" />
+  <remove-project name="androidarmv6/android_external_chromium_org_v8" />
+  <remove-project name="platform/prebuilts/clang/darwin-x86/3.1" />
+  <remove-project name="platform/prebuilts/clang/darwin-x86/3.2" />
+  <remove-project name="platform/prebuilts/clang/darwin-x86/arm/3.3" />
+  <remove-project name="platform/prebuilts/clang/darwin-x86/host/3.4" />
+  <remove-project name="platform/prebuilts/clang/darwin-x86/host/3.5" />
+  <remove-project name="platform/prebuilts/clang/darwin-x86/mips/3.3" />
+  <remove-project name="platform/prebuilts/clang/darwin-x86/x86/3.3" />
+  <remove-project name="platform/prebuilts/clang/linux-x86/mips/3.3" />
+  <remove-project name="platform/prebuilts/gcc/darwin-x86/aarch64/aarch64-linux-android-4.8" />
+  <remove-project name="platform/prebuilts/gcc/darwin-x86/aarch64/aarch64-linux-android-4.9" />
+  <remove-project name="platform/prebuilts/gcc/darwin-x86/arm/arm-eabi-4.8" />
+  <remove-project name="platform/prebuilts/gcc/darwin-x86/arm/arm-linux-androideabi-4.8" />
+  <remove-project name="platform/prebuilts/gcc/darwin-x86/host/headers" />
+  <remove-project name="platform/prebuilts/gcc/darwin-x86/host/i686-apple-darwin-4.2.1" />
+  <remove-project name="platform/prebuilts/gcc/darwin-x86/mips/mips64el-linux-android-4.9" />
+  <remove-project name="platform/prebuilts/gcc/darwin-x86/mips/mipsel-linux-android-4.8" />
+  <remove-project name="platform/prebuilts/gcc/darwin-x86/mips/mips64el-linux-android-4.8" />
+  <remove-project name="platform/prebuilts/gcc/darwin-x86/x86/x86_64-linux-android-4.8" />
+  <remove-project name="platform/prebuilts/gcc/darwin-x86/x86/x86_64-linux-android-4.9" />
+  <remove-project name="platform/prebuilts/gcc/linux-x86/mips/mips64el-linux-android-4.9" />
+  <remove-project name="platform/prebuilts/gcc/linux-x86/mips/mipsel-linux-android-4.8" />
+  <remove-project name="platform/prebuilts/gcc/linux-x86/mips/mips64el-linux-android-4.8" />
+  <remove-project name="platform/prebuilts/python/darwin-x86/2.7.5" />
+
+  <!-- Device, shared hardware and vendor trees for the LG E510 (univa). -->
+  <project path="device/lge/msm7x27-common" name="androidarmv6/android_device_lge_msm7x27-common" />
+  <project path="device/qcom/msm7x27" name="androidarmv6/android_device_qcom_msm7x27" />
+  <project path="vendor/lge" name="androidarmv6/android_vendor_lge" />
+  <project path="vendor/qcom/msm7x27" name="androidarmv6/android_vendor_qcom_msm7x27" />
+
+  <!-- Linux 3.0 kernel, built from source (GPLv2). -->
+  <project path="kernel/lge/msm7x27-3.0.x" name="androidarmv6/android_kernel_lge_msm7x27-3.0.x" />
+</manifest>

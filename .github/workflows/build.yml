@@ -1,0 +1,102 @@
+name: Build CM12 for LG E510
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 480
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@main
+        with:
+          tool-cache: true
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: true
+          docker-images: true
+          swap-storage: true
+
+      - name: Install repo tool
+        run: |
+          set -euxo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y -q git curl python3
+          mkdir -p "$HOME/bin"
+          curl -sSL https://storage.googleapis.com/git-repo-downloads/repo -o "$HOME/bin/repo"
+          chmod +x "$HOME/bin/repo"
+          "$HOME/bin/repo" --version
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+
+      - name: Sync CM 12.0 source
+        run: |
+          set -euxo pipefail
+          mkdir -p cm12
+          cd cm12
+          repo init -u https://github.com/androidarmv6/android.git -b cm-12.0 --no-clone-bundle
+          mkdir -p .repo/local_manifests
+          cp "$GITHUB_WORKSPACE/manifests/local.xml" .repo/local_manifests/local.xml
+          repo sync -c -j8 --force-sync --no-clone-bundle --no-tags
+          df -h "$PWD"
+
+      - name: Add E510 device and vendor trees
+        run: |
+          set -euxo pipefail
+          mkdir -p cm12/device/lge cm12/vendor/lge
+          rsync -a --exclude .git device/lge/e510 cm12/device/lge/e510
+          rsync -a --exclude .git vendor/lge/e510 cm12/vendor/lge/e510
+          test -f cm12/device/lge/msm7x27-common/BoardConfigCommon.mk
+          test -f cm12/device/qcom/msm7x27/BoardConfigCommon.mk
+          test -f cm12/kernel/lge/msm7x27-3.0.x/arch/arm/configs/cyanogenmod_e510_defconfig
+          test -f cm12/vendor/cm/config/mini.mk
+          test -d cm12/device/mdpi-common
+
+      - name: Build boot and system images
+        run: |
+          set -euxo pipefail
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE/cm12:/cm12" \
+            -v "$GITHUB_WORKSPACE/scripts:/scripts:ro" \
+            -w /cm12 \
+            ubuntu:14.04 \
+            bash /scripts/build-in-container.sh
+
+      - name: Verify images
+        run: |
+          set -euxo pipefail
+          OUT=cm12/out/target/product/e510
+          ls -lh "$OUT"/boot.img "$OUT"/system.img
+          python3 scripts/verify-images.py "$OUT"
+          ( cd "$OUT" && sha256sum boot.img system.img | tee "$GITHUB_WORKSPACE"/images.sha256 )
+
+      - name: Collect GPL build info
+        run: |
+          set -euxo pipefail
+          {
+            echo "device_tree_repo=https://github.com/$GITHUB_REPOSITORY"
+            echo "device_tree_commit=$GITHUB_SHA"
+            echo "workflow_run=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo "build_host=ubuntu:14.04 (gcc 4.8, openjdk-7)"
+            cat cm12/BUILDINFO.txt
+          } > BUILDINFO.txt
+          cat BUILDINFO.txt
+
+      - name: Upload images
+        uses: actions/upload-artifact@v4
+        with:
+          name: cm12-e510
+          path: |
+            cm12/out/target/product/e510/boot.img
+            cm12/out/target/product/e510/system.img
+            images.sha256
+            BUILDINFO.txt
+          if-no-files-found: error
