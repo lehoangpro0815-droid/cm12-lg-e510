@@ -79,6 +79,15 @@
   <remove-project name="platform/prebuilts/gcc/linux-x86/mips/mips64el-linux-android-4.8" />
   <remove-project name="platform/prebuilts/python/darwin-x86/2.7.5" />
 
+  <!--
+    Only the top-level Chromium tree is restored (from CyanogenMod, cm-12.0):
+    frameworks/webview/chromium/plat_support needs
+    android_webview/public/browser/draw_gl.h and draw_sw.h.  The WebView
+    package itself is not built (PRODUCT_PREBUILT_WEBVIEWCHROMIUM := yes in
+    device/lge/msm7x27-common/BoardConfigCommon.mk).
+  -->
+  <project path="external/chromium_org" name="CyanogenMod/android_external_chromium_org" />
+
   <!-- Device, shared hardware and vendor trees for the LG E510 (univa). -->
   <project path="device/lge/msm7x27-common" name="androidarmv6/android_device_lge_msm7x27-common" />
   <project path="device/qcom/msm7x27" name="androidarmv6/android_device_qcom_msm7x27" />
