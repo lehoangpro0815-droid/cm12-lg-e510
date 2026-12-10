@@ -51,12 +51,6 @@ PRODUCT_PACKAGES += \
     hwaddrs \
     libOmxCore
 
-# The androidarmv6 cm-12.0 manifest leaves external/webkit disabled, so the
-# classic WebView package "libwebcore" requested by
-# device/qcom/msm7x27/msm7x27.mk cannot be built.  Drop it for the bring-up;
-# WebView support is a later item.
-PRODUCT_PACKAGES := $(filter-out libwebcore,$(PRODUCT_PACKAGES))
-
 PRODUCT_AAPT_PREF_CONFIG := mdpi
 $(call inherit-product, device/mdpi-common/mdpi.mk)
 

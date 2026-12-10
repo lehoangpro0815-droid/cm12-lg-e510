@@ -10,6 +10,15 @@ TARGET_BOOTANIMATION_HALF_RES := true
 # Small CM product: the E510 only has a 230 MiB system partition.
 $(call inherit-product, vendor/cm/config/mini.mk)
 
+# No usable in-tree WebView provider on this tree: cm-12.0 has no
+# external/webkit (classic libwebcore) and its chromium_org cannot be built
+# because the v8/icu gyp sub-projects are gone upstream.  build/target/product
+# /core.mk still requests libpac (which links libv8), so drop the whole stack
+# instead of failing the build.  Apps that need WebView will not work yet.
+PRODUCT_PACKAGES := $(filter-out \
+    libpac libwebcore libv8 libwebviewchromium \
+    libwebviewchromium_plat_support,$(PRODUCT_PACKAGES))
+
 # Overrides
 PRODUCT_NAME := cm_e510
 PRODUCT_BRAND := lge
