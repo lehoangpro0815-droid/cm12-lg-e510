@@ -52,8 +52,13 @@ jobs:
         run: |
           set -euxo pipefail
           mkdir -p cm12/device/lge cm12/vendor/lge
-          rsync -a --exclude .git device/lge/e510 cm12/device/lge/e510
-          rsync -a --exclude .git vendor/lge/e510 cm12/vendor/lge/e510
+          rm -rf cm12/device/lge/e510 cm12/vendor/lge/e510
+          cp -a device/lge/e510 cm12/device/lge/e510
+          cp -a vendor/lge/e510 cm12/vendor/lge/e510
+          ls -la cm12/device/lge
+          ls -la cm12/device/lge/e510
+          test -f cm12/device/lge/e510/cm.mk
+          test -f cm12/device/lge/e510/e510.mk
           test -f cm12/device/lge/msm7x27-common/BoardConfigCommon.mk
           test -f cm12/device/qcom/msm7x27/BoardConfigCommon.mk
           test -f cm12/kernel/lge/msm7x27-3.0.x/arch/arm/configs/cyanogenmod_e510_defconfig

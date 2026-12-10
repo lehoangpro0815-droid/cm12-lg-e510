@@ -1,0 +1,30 @@
+name: diag-tree-copy
+
+on:
+  workflow_dispatch:
+
+jobs:
+  diag:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: host copy + checks
+        run: |
+          set -euxo pipefail
+          mkdir -p cm12/device/lge
+          cp -a device/lge/e510 cm12/device/lge/e510
+          pwd
+          ls -la cm12/device/lge
+          ls -la cm12/device/lge/e510
+          test -f cm12/device/lge/e510/cm.mk
+          ls device/*/e510/cm.mk
+
+      - name: container sees the same tree
+        run: |
+          set -euxo pipefail
+          docker run --rm \
+            -v "$PWD/cm12:/cm12" \
+            -w /cm12 \
+            ubuntu:14.04 \
+            bash -c 'ls -la; ls -la device/lge; ls -la device/lge/e510; test -f device/lge/e510/cm.mk; ls device/*/e510/cm.mk'
