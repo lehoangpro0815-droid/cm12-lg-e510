@@ -56,17 +56,6 @@ test ! -d device/lge/e510/e510
 . build/envsetup.sh
 lunch cm_e510-userdebug
 
-# --- temporary build diagnostics (remove once the image builds) -------------
-echo "=== makefiles referencing libpac / v8_tools_gyp ==="
-grep -rn --include=Android.mk --include=*.mk -E "libpac|v8_tools_gyp" \
-    build device vendor frameworks packages external/chromium-libpac 2>/dev/null | head -20 || true
-echo "=== resolved PRODUCT_PACKAGES for cm_e510 ==="
-make dump-products 2>/dev/null \
-    | sed -n '/^==== cm_e510 ====/,/^--------/p' \
-    | grep -E "PRODUCT_PACKAGES" | tr ' ' '\n' | grep -E "libpac|v8|webview|webcore" || true
-echo "=== end diagnostics ==="
-# ---------------------------------------------------------------------------
-
 # Only the raw boot and system images are needed: the recovery partition keeps
 # the already verified ClockworkMod image, and the OTA zip/squisher step is not
 # used (the images are flashed with flash_image from CWM).

@@ -13,9 +13,11 @@ $(call inherit-product, vendor/cm/config/mini.mk)
 # No usable in-tree WebView provider on this tree: cm-12.0 has no
 # external/webkit (classic libwebcore) and its chromium_org cannot be built
 # because the v8/icu gyp sub-projects are gone upstream.  build/target/product
-# /core.mk still requests libpac (which links libv8), so drop the whole stack
-# instead of failing the build.  Apps that need WebView will not work yet.
+# /core.mk still requests libpac and the PacProcessor service (whose JNI
+# library links libv8 through libpac), so drop the whole stack instead of
+# failing the build.  Apps that need WebView or a PAC proxy will not work yet.
 PRODUCT_PACKAGES := $(filter-out \
+    PacProcessor libjni_pacprocessor \
     libpac libwebcore libv8 libwebviewchromium \
     libwebviewchromium_plat_support,$(PRODUCT_PACKAGES))
 
