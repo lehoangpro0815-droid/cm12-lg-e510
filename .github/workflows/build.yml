@@ -72,6 +72,11 @@ jobs:
           # Android.mk from including them.
           rm -f cm12/external/chromium_org/GypAndroid.linux-arm.mk
 
+          # DIAGNOSTIC (temporary): libpac cannot be built without the
+          # chromium_org v8/icu gyp makefiles.  Dropping its Android.mk makes
+          # any remaining consumer identify itself in the make error.
+          rm -f cm12/external/chromium-libpac/Android.mk
+
           # The NAND controller only does page-aligned ECC reads, so mtdblock
           # (and therefore ext4) fails with -EINVAL.  Bounce unaligned reads
           # through a page buffer; this is the only kernel change and the patch
