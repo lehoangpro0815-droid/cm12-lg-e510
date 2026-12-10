@@ -21,6 +21,13 @@ PRODUCT_PACKAGES := $(filter-out \
     libpac libwebcore libv8 libwebviewchromium \
     libwebviewchromium_plat_support,$(PRODUCT_PACKAGES))
 
+ifneq ($(E510_DEBUG_PKGS),)
+$(info E510_DEBUG libpac=[$(filter libpac,$(PRODUCT_PACKAGES))] \
+    libjni_pacprocessor=[$(filter libjni_pacprocessor,$(PRODUCT_PACKAGES))] \
+    PacProcessor=[$(filter PacProcessor,$(PRODUCT_PACKAGES))] \
+    count=$(words $(PRODUCT_PACKAGES)))
+endif
+
 # Overrides
 PRODUCT_NAME := cm_e510
 PRODUCT_BRAND := lge

@@ -53,8 +53,10 @@ test ! -d device/lge/e510/e510
   git -C kernel/lge/msm7x27-3.0.x diff > /cm12/kernel.patch
 } > /cm12/BUILDINFO.txt
 
+export E510_DEBUG_PKGS=1
 . build/envsetup.sh
 lunch cm_e510-userdebug
+echo '--- debug product package filter ---'
 
 # Only the raw boot and system images are needed: the recovery partition keeps
 # the already verified ClockworkMod image, and the OTA zip/squisher step is not
