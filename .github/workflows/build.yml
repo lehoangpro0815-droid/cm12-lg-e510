@@ -81,13 +81,18 @@ jobs:
           rm -f cm12/frameworks/base/packages/services/PacProcessor/Android.mk
           rm -f cm12/frameworks/base/packages/services/PacProcessor/jni/Android.mk
 
-          # The NAND controller only does page-aligned ECC reads, so mtdblock
-          # (and therefore ext4) fails with -EINVAL.  Bounce unaligned reads
-          # through a page buffer; this is the only kernel change and the patch
-          # is published in this repository (see GPL-COMPLIANCE.md).
+          # Two kernel patches, both published in this repository (see
+          # GPL-COMPLIANCE.md):
+          #  0001 - the NAND controller only does page-aligned ECC reads, so
+          #         mtdblock (and therefore ext4) fails with -EINVAL; bounce
+          #         unaligned reads through a page buffer.
+          #  0002 - the univa board file sets mmc_platform_data.dummy52_required,
+          #         a field this kernel's struct does not have (the driver
+          #         enables the dummy CMD52 itself), so it does not compile.
           ( cd cm12/kernel/lge/msm7x27-3.0.x
-            git apply --verbose \
-              "$GITHUB_WORKSPACE/patches/0001-mtd-msm_nand-allow-unaligned-reads.patch" )
+            for p in "$GITHUB_WORKSPACE"/patches/*.patch; do
+              git apply --verbose "$p"
+            done )
 
       - name: Build boot and system images
         run: |

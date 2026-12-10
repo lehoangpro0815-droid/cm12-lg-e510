@@ -15,14 +15,21 @@ complete corresponding source code for every published image.
 | Defconfig | `arch/arm/configs/cyanogenmod_e510_defconfig` |
 | Kernel version | Linux 3.0.x (LG/Qualcomm msm7x27 tree) |
 
-The kernel is built from that branch with **one patch**, committed in this
-repository at
-`patches/0001-mtd-msm_nand-allow-unaligned-reads.patch`.  It teaches
-`msm_nand_read()` in `drivers/mtd/devices/msm_nand.c` to satisfy unaligned
-(mtdblock/ext4) reads by bouncing them through a page-aligned buffer; without
-it `mtdblock` returns `-EINVAL` and ext4 cannot be mounted.  The patch is
-applied with `git apply` by `.github/workflows/build.yml`; no other changes
-are made and the defconfig is used as-is.
+The kernel is built from that branch with **two patches**, both committed in
+this repository and applied with `git apply` by
+`.github/workflows/build.yml`; no other changes are made and the defconfig is
+used as-is.
+
+* `patches/0001-mtd-msm_nand-allow-unaligned-reads.patch` teaches
+  `msm_nand_read()` in `drivers/mtd/devices/msm_nand.c` to satisfy unaligned
+  (mtdblock/ext4) reads by bouncing them through a page-aligned buffer;
+  without it `mtdblock` returns `-EINVAL` and ext4 cannot be mounted.
+* `patches/0002-mmc-univa-drop-missing-dummy52-field.patch` removes
+  `.dummy52_required = 1` from
+  `arch/arm/mach-msm/lge/board-univa-mmc.c`.  That field does not exist in
+  this kernel's `struct mmc_platform_data` (the MSM SDCC driver sets
+  `dummy_52_needed` itself for SDCC versions without AUTO_PROG_DONE), so the
+  unmodified file does not compile.
 
 ### Exact commit
 
@@ -36,13 +43,14 @@ kernel_branch=cm-12.0
 kernel_commit=<full 40-character SHA-1>
 kernel_defconfig=arch/arm/configs/cyanogenmod_e510_defconfig
 kernel_defconfig_sha256=<sha256 of the defconfig>
-kernel_patch=patches/0001-mtd-msm_nand-allow-unaligned-reads.patch
-kernel_patch_sha256=<sha256 of the patch>
-kernel_local_changes=1
+kernel_patches=patches/0001-mtd-msm_nand-allow-unaligned-reads.patch patches/0002-mmc-univa-drop-missing-dummy52-field.patch
+kernel_patch_0001_sha256=<sha256 of patch 0001>
+kernel_patch_0002_sha256=<sha256 of patch 0002>
+kernel_local_changes=2
 ```
 
-`kernel_local_changes=1` is expected: the only difference from the upstream
-commit is the mtd patch above.  The artifact `kernel.patch` contains the exact
+`kernel_local_changes=2` is expected: the only differences from the upstream
+commit are the two patches above.  The artifact `kernel.patch` contains the exact
 `git diff` of the kernel tree for that build, so the released binary can be
 reproduced from the upstream commit plus that diff.
 

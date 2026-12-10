@@ -1,0 +1,11 @@
+--- a/arch/arm/mach-msm/lge/board-univa-mmc.c
++++ b/arch/arm/mach-msm/lge/board-univa-mmc.c
+@@ -342,7 +342,7 @@
+     .irq_flags      = IRQF_TRIGGER_RISING | IRQF_TRIGGER_FALLING,
+     .mmc_bus_width  = MMC_CAP_4_BIT_DATA,
+ 	// LGE_DEV_PORTING, 2011-02-22, jongpil.yoon@lge.com, <WiFi driver timeout issue>
+-	.dummy52_required = 1,
++	// .dummy52_required = 1,   /* no such field in this kernel's mmc_platform_data */
+ 	// LGE_DEV_END, 2011-02-22, jongpil.yoon@lge.com, <WiFi driver timeout issue>
+ 	.msmsdcc_fmin	= 144000,
+ 	.msmsdcc_fmid	= 24576000,
