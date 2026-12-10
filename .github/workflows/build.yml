@@ -65,6 +65,13 @@ jobs:
           test -f cm12/vendor/cm/config/mini.mk
           test -d cm12/device/mdpi-common
 
+          # The chromium_org tree is present only for its public WebView
+          # headers (android_webview/public/browser); the v8/icu sub-projects
+          # are not synced, so the gyp-generated makefiles it would include do
+          # not exist.  Removing the GypAndroid stub keeps the top-level
+          # Android.mk from including them.
+          rm -f cm12/external/chromium_org/GypAndroid.linux-arm.mk
+
           # The NAND controller only does page-aligned ECC reads, so mtdblock
           # (and therefore ext4) fails with -EINVAL.  Bounce unaligned reads
           # through a page buffer; this is the only kernel change and the patch
