@@ -75,7 +75,11 @@ jobs:
           # DIAGNOSTIC (temporary): libpac cannot be built without the
           # chromium_org v8/icu gyp makefiles.  Dropping its Android.mk makes
           # any remaining consumer identify itself in the make error.
+          # The only consumer is the PacProcessor service; the build system
+          # still asks for it via core.mk, so drop its makefiles as well.
           rm -f cm12/external/chromium-libpac/Android.mk
+          rm -f cm12/frameworks/base/packages/services/PacProcessor/Android.mk
+          rm -f cm12/frameworks/base/packages/services/PacProcessor/jni/Android.mk
 
           # The NAND controller only does page-aligned ECC reads, so mtdblock
           # (and therefore ext4) fails with -EINVAL.  Bounce unaligned reads

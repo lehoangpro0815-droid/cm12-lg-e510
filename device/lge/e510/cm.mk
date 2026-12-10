@@ -10,23 +10,13 @@ TARGET_BOOTANIMATION_HALF_RES := true
 # Small CM product: the E510 only has a 230 MiB system partition.
 $(call inherit-product, vendor/cm/config/mini.mk)
 
-# No usable in-tree WebView provider on this tree: cm-12.0 has no
-# external/webkit (classic libwebcore) and its chromium_org cannot be built
-# because the v8/icu gyp sub-projects are gone upstream.  build/target/product
-# /core.mk still requests libpac and the PacProcessor service (whose JNI
-# library links libv8 through libpac), so drop the whole stack instead of
-# failing the build.  Apps that need WebView or a PAC proxy will not work yet.
-PRODUCT_PACKAGES := $(filter-out \
-    PacProcessor libjni_pacprocessor \
-    libpac libwebcore libv8 libwebviewchromium \
-    libwebviewchromium_plat_support,$(PRODUCT_PACKAGES))
-
-ifneq ($(E510_DEBUG_PKGS),)
-$(info E510_DEBUG libpac=[$(filter libpac,$(PRODUCT_PACKAGES))] \
-    libjni_pacprocessor=[$(filter libjni_pacprocessor,$(PRODUCT_PACKAGES))] \
-    PacProcessor=[$(filter PacProcessor,$(PRODUCT_PACKAGES))] \
-    count=$(words $(PRODUCT_PACKAGES)))
-endif
+# WebView / PAC proxy stack: this tree has no external/webkit (classic
+# libwebcore) and its chromium_org cannot be built because the v8/icu gyp
+# sub-projects are gone upstream, so build/target/product/core.mk's libpac
+# and PacProcessor would fail to build.  Products cannot drop inherited
+# packages with $(filter-out) here (inherit-product only appends @inherit:
+# markers that are expanded later), so the CI step deletes the PacProcessor
+# makefiles instead.  See .github/workflows/build.yml.
 
 # Overrides
 PRODUCT_NAME := cm_e510
