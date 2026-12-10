@@ -31,6 +31,18 @@ ClockworkMod 5.0.2.8 image in `mtd2`.  That is why the product sets
   bootloader and the `init.univa.rc` / `ueventd.univa.rc` / `fstab.univa`
   ramdisk files.
 
+## Known limitations
+
+* No WebView: the tree has no classic WebView (`external/webkit`) and its
+  `chromium_org` cannot be built (the v8/icu gyp sub-projects are gone
+  upstream).  `build/target/product/core.mk` therefore requests `libpac` and
+  `PacProcessor`, whose JNI library links libv8.  Products cannot drop
+  inherited packages (`inherit-product` only appends `@inherit:` markers that
+  are expanded after the product makefile ran), so CI removes the
+  `PacProcessor` makefiles and the unused `chromium-libpac` makefile instead.
+  Apps that need WebView, and PAC proxy support, will not work yet.
+* Recovery is not part of this build; the CWM image in `mtd2` stays.
+
 ## Building
 
 The CM 12.0 tree needs its original host toolchain (gcc 4.8, OpenJDK 7), which
