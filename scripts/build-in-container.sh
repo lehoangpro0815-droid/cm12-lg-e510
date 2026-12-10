@@ -51,4 +51,4 @@ lunch cm_e510-userdebug
 # Only the raw boot and system images are needed: the recovery partition keeps
 # the already verified ClockworkMod image, and the OTA zip/squisher step is not
 # used (the images are flashed with flash_image from CWM).
-make -j4 bootimage systemimage
+make -j4 bootimage systemimage userdataimage

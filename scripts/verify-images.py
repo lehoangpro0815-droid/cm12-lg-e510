@@ -33,7 +33,7 @@ def check_boot(path, limit):
           (size, limit, kernel_size, ramdisk_size, page_size))
 
 
-def check_system(path, limit):
+def check_system(path, limit, label="system.img"):
     size = os.path.getsize(path)
     with open(path, "rb") as f:
         f.seek(0x438)
@@ -42,13 +42,14 @@ def check_system(path, limit):
         fail("%s: missing ext4 superblock magic" % path)
     if size > limit:
         fail("%s: %d bytes does not fit the %d byte system partition" % (path, size, limit))
-    print("system.img size=%d (limit %d) ext4=ok" % (size, limit))
+    print("%s size=%d (limit %d) ext4=ok" % (label, size, limit))
 
 
 def main():
     out = sys.argv[1]
     check_boot(os.path.join(out, "boot.img"), 0x00440000)
     check_system(os.path.join(out, "system.img"), 0x0e600000)
+    check_system(os.path.join(out, "userdata.img"), 0x09f80000, "userdata.img")
 
 
 if __name__ == "__main__":

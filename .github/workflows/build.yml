@@ -83,9 +83,9 @@ jobs:
         run: |
           set -euxo pipefail
           OUT=cm12/out/target/product/e510
-          ls -lh "$OUT"/boot.img "$OUT"/system.img
+          ls -lh "$OUT"/boot.img "$OUT"/system.img "$OUT"/userdata.img
           python3 scripts/verify-images.py "$OUT"
-          ( cd "$OUT" && sha256sum boot.img system.img | tee "$GITHUB_WORKSPACE"/images.sha256 )
+          ( cd "$OUT" && sha256sum boot.img system.img userdata.img | tee "$GITHUB_WORKSPACE"/images.sha256 )
 
       - name: Collect GPL build info
         run: |
@@ -106,6 +106,7 @@ jobs:
           path: |
             cm12/out/target/product/e510/boot.img
             cm12/out/target/product/e510/system.img
+            cm12/out/target/product/e510/userdata.img
             images.sha256
             BUILDINFO.txt
             cm12/kernel.patch

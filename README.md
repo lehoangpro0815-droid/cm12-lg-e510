@@ -12,6 +12,7 @@ CI builds and publishes only the raw images that are flashed onto the phone:
 |----------|-----------|------|
 | `boot.img` | `mtd0` boot | 0x00440000 (4.25 MiB) |
 | `system.img` | `mtd1` system | 0x0e600000 (230 MiB) |
+| `userdata.img` | `mtd9` data | 0x09f80000 (160 MiB) |
 | `BUILDINFO.txt` | – | kernel/device commits, hashes |
 | `images.sha256` | – | checksums |
 
@@ -53,13 +54,22 @@ the images plus `BUILDINFO.txt`.
 ## Flashing (from ClockworkMod, over adb)
 
 ```sh
-adb shell flash_image boot  /data/local/tmp/boot.img
-adb shell flash_image system /data/local/tmp/system.img
+adb shell flash_image boot     /data/local/tmp/boot.img
+adb shell flash_image system   /data/local/tmp/system.img
+adb shell flash_image userdata /data/local/tmp/userdata.img
 adb shell reboot
 ```
 
-The ext4 data partition must be formatted once (CWM: *mounts and storage →
-format /data*), because the stock Gingerbread data partition is yaffs2.
+`userdata.img` is a blank ext4 filesystem: the stock Gingerbread data
+partition is yaffs2, while Android 5 requires ext4.  Flashing the image once
+is enough.  Note that CWM itself only knows yaffs2 (its kernel predates the
+NAND read fix), so to wipe /data later, flash `userdata.img` again rather
+than using CWM's *wipe data*.
+
+Android 5 on this NAND needs ext4 on `mtdblock`, and the vendor NAND driver
+only did page-aligned ECC reads.  The kernel therefore carries one small
+patch (`patches/0001-mtd-msm_nand-allow-unaligned-reads.patch`); see
+[GPL-COMPLIANCE.md](GPL-COMPLIANCE.md).
 
 ## Licensing
 
