@@ -39,7 +39,10 @@ cd /cm12
   echo "kernel_commit=$(git -C kernel/lge/msm7x27-3.0.x rev-parse HEAD)"
   echo "kernel_defconfig=arch/arm/configs/cyanogenmod_e510_defconfig"
   echo "kernel_defconfig_sha256=$(sha256sum kernel/lge/msm7x27-3.0.x/arch/arm/configs/cyanogenmod_e510_defconfig | cut -d' ' -f1)"
+  echo "kernel_patch=patches/0001-mtd-msm_nand-allow-unaligned-reads.patch"
+  echo "kernel_patch_sha256=$(sha256sum /patches/0001-mtd-msm_nand-allow-unaligned-reads.patch | cut -d' ' -f1)"
   echo "kernel_local_changes=$(git -C kernel/lge/msm7x27-3.0.x status --porcelain | wc -l)"
+  git -C kernel/lge/msm7x27-3.0.x diff > /cm12/kernel.patch
 } > /cm12/BUILDINFO.txt
 
 . build/envsetup.sh

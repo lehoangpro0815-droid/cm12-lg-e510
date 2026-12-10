@@ -15,9 +15,14 @@ complete corresponding source code for every published image.
 | Defconfig | `arch/arm/configs/cyanogenmod_e510_defconfig` |
 | Kernel version | Linux 3.0.x (LG/Qualcomm msm7x27 tree) |
 
-The kernel is built **unmodified** from that branch.  The build does not apply
-any patches and does not edit the defconfig, so the upstream branch plus the
-defconfig named above is the complete corresponding source.
+The kernel is built from that branch with **one patch**, committed in this
+repository at
+`patches/0001-mtd-msm_nand-allow-unaligned-reads.patch`.  It teaches
+`msm_nand_read()` in `drivers/mtd/devices/msm_nand.c` to satisfy unaligned
+(mtdblock/ext4) reads by bouncing them through a page-aligned buffer; without
+it `mtdblock` returns `-EINVAL` and ext4 cannot be mounted.  The patch is
+applied with `git apply` by `.github/workflows/build.yml`; no other changes
+are made and the defconfig is used as-is.
 
 ### Exact commit
 
@@ -31,11 +36,15 @@ kernel_branch=cm-12.0
 kernel_commit=<full 40-character SHA-1>
 kernel_defconfig=arch/arm/configs/cyanogenmod_e510_defconfig
 kernel_defconfig_sha256=<sha256 of the defconfig>
-kernel_local_changes=0
+kernel_patch=patches/0001-mtd-msm_nand-allow-unaligned-reads.patch
+kernel_patch_sha256=<sha256 of the patch>
+kernel_local_changes=1
 ```
 
-`kernel_local_changes=0` proves that the kernel tree was clean when the image
-was built, i.e. the published commit is exactly what produced the binary.
+`kernel_local_changes=1` is expected: the only difference from the upstream
+commit is the mtd patch above.  The artifact `kernel.patch` contains the exact
+`git diff` of the kernel tree for that build, so the released binary can be
+reproduced from the upstream commit plus that diff.
 
 To reproduce:
 
@@ -43,6 +52,7 @@ To reproduce:
 git clone https://github.com/androidarmv6/android_kernel_lge_msm7x27-3.0.x
 cd android_kernel_lge_msm7x27-3.0.x
 git checkout <kernel_commit from BUILDINFO.txt>
+git apply <kernel.patch from BUILDINFO.txt artifact>
 make O=out ARCH=arm cyanogenmod_e510_defconfig
 make O=out ARCH=arm CROSS_COMPILE=arm-eabi- -j4 zImage modules
 ```

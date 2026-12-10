@@ -1,0 +1,50 @@
+--- a/drivers/mtd/devices/msm_nand.c
++++ b/drivers/mtd/devices/msm_nand.c
+@@ -1992,6 +1992,47 @@
+ 
+ 	/* printk("msm_nand_read %llx %x\n", from, len); */
+ 
++	/*
++	 * The NAND controller can only read whole ECC pages starting at a page
++	 * boundary, but mtdblock (and therefore ext4) issues sector-sized reads
++	 * at arbitrary offsets.  Bounce those requests through a page-aligned
++	 * temporary buffer instead of failing with -EINVAL, which is what made
++	 * mtdblock unusable for ext4 on this chip.
++	 */
++	if ((from & (mtd->writesize - 1)) || (len & (mtd->writesize - 1))) {
++		loff_t base = from & ~((loff_t)mtd->writesize - 1);
++		size_t off = (size_t)(from - base);
++		size_t count = off + len;
++		u_char *tmp;
++
++		if (count > (1 << 20))
++			return -EINVAL;
++		count = (count + mtd->writesize - 1) &
++			~(size_t)(mtd->writesize - 1);
++		tmp = kmalloc(count, GFP_KERNEL);
++		if (!tmp)
++			return -ENOMEM;
++		memset(&ops, 0, sizeof(ops));
++		ops.mode = MTD_OOB_PLACE;
++		ops.len = count;
++		ops.retlen = 0;
++		ops.ooblen = 0;
++		ops.datbuf = tmp;
++		ops.oobbuf = NULL;
++		if (!dual_nand_ctlr_present)
++			ret = msm_nand_read_oob(mtd, base, &ops);
++		else
++			ret = msm_nand_read_oob_dualnandc(mtd, base, &ops);
++		if (!ret) {
++			memcpy(buf, tmp + off, len);
++			*retlen = len;
++		} else {
++			*retlen = 0;
++		}
++		kfree(tmp);
++		return ret;
++	}
++
+ 	ops.mode = MTD_OOB_PLACE;
+ 	ops.len = len;
+ 	ops.retlen = 0;
