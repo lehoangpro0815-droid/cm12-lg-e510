@@ -41,11 +41,13 @@ repo init -u https://github.com/androidarmv6/android.git -b cm-12.0
 mkdir -p .repo/local_manifests
 cp manifests/local.xml .repo/local_manifests/
 repo sync -c -j8
-rsync -a --exclude .git device/lge/e510 device/lge/
-rsync -a --exclude .git vendor/lge/e510 vendor/lge/
+rm -rf device/lge/e510 vendor/lge/e510   # keep the copy from nesting
+cp -a device/lge/e510 device/lge/e510
+cp -a vendor/lge/e510 vendor/lge/e510
+rm -f external/chromium_org/GypAndroid.linux-arm.mk   # header-only WebView tree
 . build/envsetup.sh
 lunch cm_e510-userdebug
-make -j4 bootimage systemimage
+make -j4 bootimage systemimage userdataimage
 ```
 
 Or trigger the GitHub Actions workflow, which does the same thing and uploads
@@ -53,10 +55,14 @@ the images plus `BUILDINFO.txt`.
 
 ## Flashing (from ClockworkMod, over adb)
 
+`scripts/flash-from-recovery.sh <image-dir>` pushes the images to `/sdcard`,
+checks them against the real partition sizes from `/proc/mtd`, writes them
+with `flash_image` and reboots.  By hand:
+
 ```sh
-adb shell flash_image boot     /data/local/tmp/boot.img
-adb shell flash_image system   /data/local/tmp/system.img
-adb shell flash_image userdata /data/local/tmp/userdata.img
+adb shell flash_image boot     /sdcard/boot.img
+adb shell flash_image system   /sdcard/system.img
+adb shell flash_image userdata /sdcard/userdata.img
 adb shell reboot
 ```
 
