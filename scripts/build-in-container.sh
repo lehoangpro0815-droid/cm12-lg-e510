@@ -22,7 +22,12 @@ apt-get install -y --no-install-recommends \
   gperf lib32ncurses5-dev lib32readline-gplv2-dev lib32z1-dev libc6-dev-i386 \
   libesd0-dev libncurses5-dev libsdl1.2-dev libwxgtk2.8-dev libxml2-utils \
   lzop openjdk-7-jdk pngcrush python-markdown schedtool squashfs-tools \
-  xsltproc zip zlib1g-dev:i386
+  unzip xsltproc zip zlib1g-dev:i386
+
+# build/core/definitions.mk merges static Java libraries into signapk.jar and
+# dumpkey.jar with unzip.  Without it the merge is silently skipped and the
+# jars fail at runtime with NoClassDefFoundError: BouncyCastleProvider.
+unzip -v >/dev/null
 
 export JAVA_HOME=/usr/lib/jvm/java-7-openjdk-amd64
 export ANDROID_JAVA_HOME="$JAVA_HOME"

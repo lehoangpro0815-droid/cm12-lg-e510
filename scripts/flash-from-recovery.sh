@@ -21,7 +21,13 @@ if [ "$state" != "recovery" ]; then
 fi
 
 mtd_size() {  # $1 = partition name, prints size in bytes
-    adb shell "awk '\$4 == \"\\\"$1\\\"\" { print strtonum(\$2) }' /proc/mtd" | tr -d '\r'
+    local hex
+    # CWM's busybox awk has no strtonum(), so fetch the hex string and let
+    # bash's $((0x...)) do the conversion on the host.
+    hex=$(adb shell cat /proc/mtd | tr -d '\r' |
+          awk -v p="$1" '$4 == "\""p"\"" { print $2 }')
+    [ -n "$hex" ] || return 0
+    printf '%d\n' "$((16#$hex))"
 }
 
 # sanity: image must fit the partition it is written to
