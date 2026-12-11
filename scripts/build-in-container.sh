@@ -52,12 +52,21 @@ test ! -d device/lge/e510/e510
   echo "kernel_commit=$(git -C kernel/lge/msm7x27-3.0.x rev-parse HEAD)"
   echo "kernel_defconfig=arch/arm/configs/cyanogenmod_e510_defconfig"
   echo "kernel_defconfig_sha256=$(sha256sum kernel/lge/msm7x27-3.0.x/arch/arm/configs/cyanogenmod_e510_defconfig | cut -d' ' -f1)"
-  echo "kernel_patches=patches/0001-mtd-msm_nand-allow-unaligned-reads.patch patches/0002-mmc-univa-drop-missing-dummy52-field.patch"
+  echo "kernel_patches=patches/0001-mtd-msm_nand-allow-unaligned-reads.patch patches/0002-mmc-univa-drop-missing-dummy52-field.patch patches/0003-input-univa-fix-timespec-initializers.patch patches/0004-defconfig-disable-leds-cpld.patch patches/0005-lge-ats-define-fw-rev.patch"
   for p in /patches/*.patch; do
     echo "kernel_patch_$(basename "$p" .patch | cut -d- -f1)_sha256=$(sha256sum "$p" | cut -d' ' -f1)"
   done
   echo "kernel_local_changes=$(git -C kernel/lge/msm7x27-3.0.x status --porcelain | wc -l)"
   git -C kernel/lge/msm7x27-3.0.x diff > /cm12/kernel.patch
+  echo "frameworks_repo=$(git -C frameworks/base config --get remote.origin.url)"
+  echo "frameworks_branch=cm-12.0"
+  echo "frameworks_commit=$(git -C frameworks/base rev-parse HEAD)"
+  echo "frameworks_patches=patches/frameworks/0001-settings-add-call-recording-format.patch"
+  for p in /patches/frameworks/*.patch; do
+    echo "frameworks_patch_$(basename "$p" .patch | cut -d- -f1)_sha256=$(sha256sum "$p" | cut -d' ' -f1)"
+  done
+  echo "frameworks_local_changes=$(git -C frameworks/base status --porcelain | wc -l)"
+  git -C frameworks/base diff > /cm12/frameworks-base.patch
 } > /cm12/BUILDINFO.txt
 
 . build/envsetup.sh

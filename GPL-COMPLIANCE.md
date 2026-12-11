@@ -44,6 +44,22 @@ used as-is.
   `arch/arm/mach-msm/lge/lge_ats_cmd.c`; the factory AT-command layer only
   declares it, so the kernel fails to link without it.
 
+## Other build-time patches
+
+The userspace tree is Apache-2.0 / BSD, not GPL, but its patches are published
+for reproducibility as well:
+
+* `patches/frameworks/0001-settings-add-call-recording-format.patch` adds
+  `Settings.System.CALL_RECORDING_FORMAT` to
+  `frameworks/base/core/java/android/provider/Settings.java`.  The
+  `androidarmv6` frameworks/base fork predates that CM setting, while the
+  CyanogenMod Telephony and Dialer apps reference it, so `TeleService` does
+  not compile without it.
+
+`BUILDINFO.txt` records the frameworks/base repository, commit, patch list and
+per-patch hashes, and `frameworks-base.patch` is uploaded next to
+`kernel.patch`.
+
 ### Exact commit
 
 The exact commit used for an image is not hard-coded here (it changes whenever
@@ -63,6 +79,12 @@ kernel_patch_0003_sha256=<sha256 of patch 0003>
 kernel_patch_0004_sha256=<sha256 of patch 0004>
 kernel_patch_0005_sha256=<sha256 of patch 0005>
 kernel_local_changes=5
+frameworks_repo=https://github.com/androidarmv6/android_frameworks_base
+frameworks_branch=cm-12.0
+frameworks_commit=<full 40-character SHA-1>
+frameworks_patches=patches/frameworks/0001-settings-add-call-recording-format.patch
+frameworks_patch_0001_sha256=<sha256 of the frameworks patch>
+frameworks_local_changes=1
 ```
 
 `kernel_local_changes=5` is expected: the only differences from the upstream

@@ -96,6 +96,13 @@ jobs:
               git apply --verbose "$p"
             done )
 
+          # The androidarmv6 frameworks/base fork predates CM's call-recording
+          # format setting, which CyanogenMod's Telephony and Dialer apps use.
+          # That tree is Apache-2.0; the patch is published here as well.
+          for p in "$GITHUB_WORKSPACE"/patches/frameworks/*.patch; do
+            git -C cm12/frameworks/base apply --verbose "$p"
+          done
+
       - name: Build boot and system images
         run: |
           set -euxo pipefail
@@ -138,4 +145,5 @@ jobs:
             images.sha256
             BUILDINFO.txt
             cm12/kernel.patch
+            cm12/frameworks-base.patch
           if-no-files-found: error
