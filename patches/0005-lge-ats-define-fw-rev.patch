@@ -1,0 +1,15 @@
+diff --git a/arch/arm/mach-msm/lge/lge_ats_cmd.c b/arch/arm/mach-msm/lge/lge_ats_cmd.c
+index ffcf6a68..18627014 100644
+--- a/arch/arm/mach-msm/lge/lge_ats_cmd.c
++++ b/arch/arm/mach-msm/lge/lge_ats_cmd.c
+@@ -39,7 +39,9 @@ char *argv[] = {
+ 
+ 
+ 
+-extern int fw_rev;
++/* The LG factory-AT command layer reads this global, but the definition was
++ * lost when this tree was assembled; keep the command working with 0. */
++int fw_rev;
+ 
+ void wirte_flight_mode(int mode)
+ {

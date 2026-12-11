@@ -15,7 +15,7 @@ complete corresponding source code for every published image.
 | Defconfig | `arch/arm/configs/cyanogenmod_e510_defconfig` |
 | Kernel version | Linux 3.0.x (LG/Qualcomm msm7x27 tree) |
 
-The kernel is built from that branch with **two patches**, both committed in
+The kernel is built from that branch with **five patches**, all committed in
 this repository and applied with `git apply` by
 `.github/workflows/build.yml`; no other changes are made and the defconfig is
 used as-is.
@@ -30,6 +30,19 @@ used as-is.
   this kernel's `struct mmc_platform_data` (the MSM SDCC driver sets
   `dummy_52_needed` itself for SDCC versions without AUTO_PROG_DONE), so the
   unmodified file does not compile.
+* `patches/0003-input-univa-fix-timespec-initializers.patch` renames
+  `.settle_time.tv.nsec` / `.poll_time.tv.nsec` to `.settle_time.tv_nsec` /
+  `.poll_time.tv_nsec` in `arch/arm/mach-msm/lge/board-univa-input.c`; LG's
+  board file was written against a kernel whose `struct timespec` had a nested
+  `tv` field, which this tree does not have.
+* `patches/0004-defconfig-disable-leds-cpld.patch` turns off
+  `CONFIG_LEDS_CPLD` in `arch/arm/configs/cyanogenmod_e510_defconfig`.  That
+  HTC CPLD LED driver defines a `static` `led_brightness_set()`, which clashes
+  with the non-static one declared in `include/linux/leds.h`, and no msm7x27
+  board uses it.
+* `patches/0005-lge-ats-define-fw-rev.patch` defines `int fw_rev` in
+  `arch/arm/mach-msm/lge/lge_ats_cmd.c`; the factory AT-command layer only
+  declares it, so the kernel fails to link without it.
 
 ### Exact commit
 
@@ -43,14 +56,17 @@ kernel_branch=cm-12.0
 kernel_commit=<full 40-character SHA-1>
 kernel_defconfig=arch/arm/configs/cyanogenmod_e510_defconfig
 kernel_defconfig_sha256=<sha256 of the defconfig>
-kernel_patches=patches/0001-mtd-msm_nand-allow-unaligned-reads.patch patches/0002-mmc-univa-drop-missing-dummy52-field.patch
+kernel_patches=patches/0001-mtd-msm_nand-allow-unaligned-reads.patch patches/0002-mmc-univa-drop-missing-dummy52-field.patch patches/0003-input-univa-fix-timespec-initializers.patch patches/0004-defconfig-disable-leds-cpld.patch patches/0005-lge-ats-define-fw-rev.patch
 kernel_patch_0001_sha256=<sha256 of patch 0001>
 kernel_patch_0002_sha256=<sha256 of patch 0002>
-kernel_local_changes=2
+kernel_patch_0003_sha256=<sha256 of patch 0003>
+kernel_patch_0004_sha256=<sha256 of patch 0004>
+kernel_patch_0005_sha256=<sha256 of patch 0005>
+kernel_local_changes=5
 ```
 
-`kernel_local_changes=2` is expected: the only differences from the upstream
-commit are the two patches above.  The artifact `kernel.patch` contains the exact
+`kernel_local_changes=5` is expected: the only differences from the upstream
+commit are the five patches above.  The artifact `kernel.patch` contains the exact
 `git diff` of the kernel tree for that build, so the released binary can be
 reproduced from the upstream commit plus that diff.
 

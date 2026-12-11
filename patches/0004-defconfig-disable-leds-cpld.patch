@@ -1,0 +1,13 @@
+diff --git a/arch/arm/configs/cyanogenmod_e510_defconfig b/arch/arm/configs/cyanogenmod_e510_defconfig
+index 6503b154..7b272be2 100644
+--- a/arch/arm/configs/cyanogenmod_e510_defconfig
++++ b/arch/arm/configs/cyanogenmod_e510_defconfig
+@@ -2080,7 +2080,7 @@ CONFIG_LEDS_CLASS=y
+ # CONFIG_LEDS_PCA9532 is not set
+ # CONFIG_LEDS_GPIO is not set
+ # CONFIG_LEDS_LP3944 is not set
+-CONFIG_LEDS_CPLD=y
++# CONFIG_LEDS_CPLD is not set
+ # CONFIG_LEDS_PCA955X is not set
+ # CONFIG_LEDS_BD2802 is not set
+ CONFIG_LEDS_MSM_PMIC=y

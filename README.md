@@ -85,8 +85,9 @@ NAND read fix), so to wipe /data later, flash `userdata.img` again rather
 than using CWM's *wipe data*.
 
 Android 5 on this NAND needs ext4 on `mtdblock`, and the vendor NAND driver
-only did page-aligned ECC reads.  The kernel therefore carries one small
-patch (`patches/0001-mtd-msm_nand-allow-unaligned-reads.patch`); see
+only did page-aligned ECC reads, so the kernel carries a small patch for that
+(`patches/0001-mtd-msm_nand-allow-unaligned-reads.patch`) plus four fixes that
+make the univa board files compile; all are listed in
 [GPL-COMPLIANCE.md](GPL-COMPLIANCE.md).
 
 ## Licensing
