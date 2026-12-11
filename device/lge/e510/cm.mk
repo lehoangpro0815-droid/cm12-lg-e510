@@ -7,8 +7,11 @@ TARGET_SCREEN_HEIGHT := 480
 TARGET_SCREEN_WIDTH := 320
 TARGET_BOOTANIMATION_HALF_RES := true
 
-# Small CM product: the E510 only has a 230 MiB system partition.
-$(call inherit-product, vendor/cm/config/mini.mk)
+# Small CM product: the E510 only has a 230 MiB system partition.  tiny.mk is
+# the smallest vendor config; mini.mk (tiny + Email/Exchange/Apollo/AudioFX/...)
+# does not fit, and CI also trims a few optional tiny.mk packages
+# (patches/vendor/0001-tiny-drop-unneeded-packages.patch).
+$(call inherit-product, vendor/cm/config/tiny.mk)
 
 # WebView / PAC proxy stack: this tree has no external/webkit (classic
 # libwebcore) and its chromium_org cannot be built because the v8/icu gyp

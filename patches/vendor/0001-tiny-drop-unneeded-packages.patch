@@ -1,0 +1,25 @@
+--- a/config/tiny.mk
++++ b/config/tiny.mk
+@@ -143,20 +143,14 @@
+ # Optional CM packages
+ PRODUCT_PACKAGES += \
+     Basic \
+-    libemoji \
+-    LiveWallpapers \
+-    LiveWallpapersPicker
++    libemoji
+ 
+ # Custom CM packages
+ PRODUCT_PACKAGES += \
+-    Launcher3 \
+     Trebuchet \
+     libcyanogen-dsp \
+     audio_effects.conf \
+-    CMFileManager \
+-    CMUpdater \
+-    HwaSettings \
+-    PermissionsManager
++    CMFileManager
+ 
+ # CM Hardware Abstraction Framework
+ PRODUCT_PACKAGES += \

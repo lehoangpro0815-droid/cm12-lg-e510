@@ -55,10 +55,15 @@ for reproducibility as well:
   `androidarmv6` frameworks/base fork predates that CM setting, while the
   CyanogenMod Telephony and Dialer apps reference it, so `TeleService` does
   not compile without it.
+* `patches/vendor/0001-tiny-drop-unneeded-packages.patch` removes optional
+  packages (`Launcher3`, live wallpapers, `CMUpdater`, `HwaSettings`,
+  `PermissionsManager`) from `vendor/cm/config/tiny.mk`; together with using
+  `tiny.mk` instead of `mini.mk`, this keeps the system image inside the
+  E510's 230 MiB partition.
 
-`BUILDINFO.txt` records the frameworks/base repository, commit, patch list and
-per-patch hashes, and `frameworks-base.patch` is uploaded next to
-`kernel.patch`.
+`BUILDINFO.txt` records the frameworks/base and vendor/cm repositories,
+commits, patch lists and hashes, and `frameworks-base.patch` /
+`vendor-cm.patch` are uploaded next to `kernel.patch`.
 
 ### Exact commit
 
@@ -85,6 +90,12 @@ frameworks_commit=<full 40-character SHA-1>
 frameworks_patches=patches/frameworks/0001-settings-add-call-recording-format.patch
 frameworks_patch_0001_sha256=<sha256 of the frameworks patch>
 frameworks_local_changes=1
+vendor_cm_repo=https://github.com/androidarmv6/android_vendor_cm
+vendor_cm_branch=cm-12.0
+vendor_cm_commit=<full 40-character SHA-1>
+vendor_cm_patches=patches/vendor/0001-tiny-drop-unneeded-packages.patch
+vendor_cm_patch_0001_sha256=<sha256 of the vendor patch>
+vendor_cm_local_changes=1
 ```
 
 `kernel_local_changes=5` is expected: the only differences from the upstream

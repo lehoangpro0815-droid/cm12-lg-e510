@@ -103,6 +103,12 @@ jobs:
             git -C cm12/frameworks/base apply --verbose "$p"
           done
 
+          # Trim optional packages from vendor/cm's tiny product so the system
+          # image fits the E510's 230 MiB partition.
+          for p in "$GITHUB_WORKSPACE"/patches/vendor/*.patch; do
+            git -C cm12/vendor/cm apply --verbose "$p"
+          done
+
       - name: Build boot and system images
         run: |
           set -euxo pipefail
@@ -146,4 +152,5 @@ jobs:
             BUILDINFO.txt
             cm12/kernel.patch
             cm12/frameworks-base.patch
+            cm12/vendor-cm.patch
           if-no-files-found: error

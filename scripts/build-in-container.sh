@@ -67,6 +67,15 @@ test ! -d device/lge/e510/e510
   done
   echo "frameworks_local_changes=$(git -C frameworks/base status --porcelain | wc -l)"
   git -C frameworks/base diff > /cm12/frameworks-base.patch
+  echo "vendor_cm_repo=$(git -C vendor/cm config --get remote.origin.url)"
+  echo "vendor_cm_branch=cm-12.0"
+  echo "vendor_cm_commit=$(git -C vendor/cm rev-parse HEAD)"
+  echo "vendor_cm_patches=patches/vendor/0001-tiny-drop-unneeded-packages.patch"
+  for p in /patches/vendor/*.patch; do
+    echo "vendor_cm_patch_$(basename "$p" .patch | cut -d- -f1)_sha256=$(sha256sum "$p" | cut -d' ' -f1)"
+  done
+  echo "vendor_cm_local_changes=$(git -C vendor/cm status --porcelain | wc -l)"
+  git -C vendor/cm diff > /cm12/vendor-cm.patch
 } > /cm12/BUILDINFO.txt
 
 . build/envsetup.sh
