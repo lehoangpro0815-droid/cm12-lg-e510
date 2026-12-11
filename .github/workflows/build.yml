@@ -81,7 +81,7 @@ jobs:
           rm -f cm12/frameworks/base/packages/services/PacProcessor/Android.mk
           rm -f cm12/frameworks/base/packages/services/PacProcessor/jni/Android.mk
 
-          # Two kernel patches, both published in this repository (see
+          # Kernel patches, all published in this repository (see
           # GPL-COMPLIANCE.md):
           #  0001 - the NAND controller only does page-aligned ECC reads, so
           #         mtdblock (and therefore ext4) fails with -EINVAL; bounce
@@ -89,6 +89,8 @@ jobs:
           #  0002 - the univa board file sets mmc_platform_data.dummy52_required,
           #         a field this kernel's struct does not have (the driver
           #         enables the dummy CMD52 itself), so it does not compile.
+          #  0003..0005 - univa input timespec initialisers, CONFIG_LEDS_CPLD,
+          #         and the LG AT command layer's missing fw_rev definition.
           ( cd cm12/kernel/lge/msm7x27-3.0.x
             for p in "$GITHUB_WORKSPACE"/patches/*.patch; do
               git apply --verbose "$p"

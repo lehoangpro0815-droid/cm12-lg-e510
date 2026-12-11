@@ -28,17 +28,20 @@ TARGET_KERNEL_CONFIG := cyanogenmod_e510_defconfig
 #   mtd2 recovery 0x00500000
 #   mtd8 cache    0x04000000
 #   mtd9 userdata 0x09f80000
+
 # This device keeps CWM 5.0.2.8 on the recovery partition and only CM12's
 # boot/system/userdata images are installed, so do not build a CM recovery.
 # Besides being unused, building it drags in ota_keys (dumpkey.jar) and the
 # recovery-from-boot patch that the system image size check depends on.
 TARGET_NO_RECOVERY := true
 
-BOARD_BOOTIMAGE_PARTITION_SIZE     := 0x00440000
-BOARD_RECOVERYIMAGE_PARTITION_SIZE := 0x00500000
-BOARD_SYSTEMIMAGE_PARTITION_SIZE   := 0x0e600000
-BOARD_USERDATAIMAGE_PARTITION_SIZE := 0x09f80000
-BOARD_CACHEIMAGE_PARTITION_SIZE    := 0x04000000
+# make_ext4fs (system/extras/ext4_utils) parses -l with strtoull(..., 10), so
+# these must be decimal.  Hex values are shown in the comment for reference.
+BOARD_BOOTIMAGE_PARTITION_SIZE     := 4456448      # 0x00440000
+BOARD_RECOVERYIMAGE_PARTITION_SIZE := 5242880      # 0x00500000
+BOARD_SYSTEMIMAGE_PARTITION_SIZE   := 241172480    # 0x0e600000 (230 MiB)
+BOARD_USERDATAIMAGE_PARTITION_SIZE := 167247872    # 0x09f80000 (159.5 MiB)
+BOARD_CACHEIMAGE_PARTITION_SIZE    := 67108864     # 0x04000000
 BOARD_FLASH_BLOCK_SIZE             := 0
 
 TARGET_USERIMAGES_USE_EXT4 := true
