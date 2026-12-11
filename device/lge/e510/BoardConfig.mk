@@ -55,6 +55,14 @@ TARGET_USERIMAGES_SPARSE_EXT_DISABLED := true
 # "squisher" PNG optimiser is not needed and only makes the build fragile.
 TARGET_SYSTEMIMAGE_USE_SQUISHER := false
 
+# Font footprint.  msm7x27-common already sets SMALLER_FONT_FOOTPRINT (drops
+# the 2.5 MiB Motoya Myanmar font and uses the subset DroidSansFallback);
+# MINIMAL_FONT_FOOTPRINT turns the extra Roboto weights into symlinks of
+# Roboto-Regular/Bold/Italic/BoldItalic, which frees another ~3 MiB on the
+# 230 MiB system partition.  Both flags are handled by
+# frameworks/base/data/fonts/Android.mk.
+MINIMAL_FONT_FOOTPRINT := true
+
 # Camera: 5 MP sensor on the E510.
 TARGET_CAMERA_SENSOR_MP_SIZE := 5
 BOARD_CAMERA_USE_GETBUFFERINFO := true

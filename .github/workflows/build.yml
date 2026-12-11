@@ -120,6 +120,19 @@ jobs:
             ubuntu:14.04 \
             bash /scripts/build-in-container.sh
 
+      - name: Inspect system image contents on failure
+        if: failure()
+        run: |
+          set +e
+          OUT=cm12/out/target/product/e510
+          test -d "$OUT/system" || exit 0
+          echo "--- total ---"
+          du -sk "$OUT"/system
+          echo "--- top-level dirs ---"
+          du -sk "$OUT"/system/* | sort -n | tail -20
+          echo "--- largest files ---"
+          find "$OUT"/system -type f -size +300k -printf '%s %p\n' | sort -n | tail -30
+
       - name: Verify images
         run: |
           set -euxo pipefail
