@@ -1,16 +1,17 @@
 --- a/target/product/core.mk
 +++ b/target/product/core.mk
-@@ -21,9 +21,7 @@
+@@ -20,10 +20,6 @@
+ # core_minimal.mk instead.
  
  PRODUCT_PACKAGES += \
-     BasicDreams \
+-    BasicDreams \
 -    Browser \
-     Calculator \
+-    Calculator \
 -    Calendar \
      CalendarProvider \
      CaptivePortalLogin \
      CertInstaller \
-@@ -31,8 +29,6 @@
+@@ -31,8 +27,6 @@
      DeskClock \
      DocumentsUI \
      DownloadProviderUi \
@@ -19,7 +20,7 @@
      ExternalStorageProvider \
      FusedLocation \
      InputDevices \
-@@ -41,10 +37,8 @@
+@@ -41,10 +35,8 @@
      LatinIME \
      Launcher2 \
      ManagedProvisioning \
@@ -30,3 +31,23 @@
      ProxyHandler \
      QuickSearchBox \
      Settings \
+--- a/target/product/generic_no_telephony.mk
++++ b/target/product/generic_no_telephony.mk
+@@ -20,7 +20,6 @@
+ PRODUCT_PACKAGES := \
+     Bluetooth \
+     Camera2 \
+-    Gallery2 \
+     Music \
+     MusicFX \
+     OneTimeInitializer \
+--- a/target/product/full_base.mk
++++ b/target/product/full_base.mk
+@@ -34,7 +34,6 @@
+ PRODUCT_AAPT_CONFIG := normal hdpi xhdpi xxhdpi
+ 
+ # Get the TTS language packs
+-$(call inherit-product-if-exists, external/svox/pico/lang/all_pico_languages.mk)
+ 
+ # Get a list of languages.
+ $(call inherit-product, $(SRC_TARGET_DIR)/product/locales_full.mk)

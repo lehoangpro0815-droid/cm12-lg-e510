@@ -44,11 +44,19 @@ ClockworkMod 5.0.2.8 image in `mtd2`.  The product therefore sets
 * Recovery is not part of this build; the CWM image in `mtd2` stays.
 * The 230 MiB system partition is tight after dexpreopt.  The product uses
   `vendor/cm/config/tiny.mk`, `MINIMAL_FONT_FOOTPRINT` (Roboto weights become
-  symlinks) and the published `patches/` drop optional packages: `Email`,
-  `Exchange2`, `Calendar`, `PicoTts`, `PrintSpooler`, `WhisperPush`,
-  `SoundRecorder`, `Browser`, and the `openvpn`/`mke2fs`/`tune2fs`/exfat/ntfs
-  tools.  `Settings`, `SystemUI`, `Mms`, `Dialer`, `Contacts`, `Camera2`,
-  `Gallery2`, `LatinIME`, `Trebuchet`, `CMFileManager` and `e2fsck` stay.
+  symlinks), and the published `patches/` drop optional packages: `Email`,
+  `Exchange2`, `Calendar`, `Gallery2`, `Calculator`, `BasicDreams`, `PicoTts`,
+  `PrintSpooler`, `WhisperPush`, `SoundRecorder`, `Browser`, the Pico TTS
+  language packs and the `openvpn`/`mke2fs`/`tune2fs`/exfat/ntfs tools.
+  `Settings`, `SystemUI`, `Mms`, `Dialer`, `Contacts`, `Camera2`, `LatinIME`,
+  `Trebuchet`, `CMFileManager` and `e2fsck` stay.
+* ART is prebuilt with `--compiler-filter=interpret-only`
+  (`patches/build/0002-...`).  A `speed`-compiled ART image is ~180 MiB on its
+  own; with interpret-only the dex code is shipped unoptimised and run by the
+  interpreter, which fits the partition but makes app startup slow.
+* If the image still overflows, CI drops `/system/tts`, `libpdfium.so` or
+  `DroidSansFallback.ttf` (in that order) and re-packages; `SYSTEMIMAGE_TRIM.txt`
+  in the artifact lists what was dropped.
 
 ## Building
 

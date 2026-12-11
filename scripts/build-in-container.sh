@@ -79,7 +79,7 @@ test ! -d device/lge/e510/e510
   echo "build_repo=$(git -C build config --get remote.origin.url)"
   echo "build_branch=cm-12.0"
   echo "build_commit=$(git -C build rev-parse HEAD)"
-  echo "build_patches=patches/build/0001-core-drop-unneeded-packages.patch"
+  echo "build_patches=patches/build/0001-core-drop-unneeded-packages.patch patches/build/0002-dex2oat-use-interpret-only-filter.patch"
   for p in /patches/build/*.patch; do
     echo "build_patch_$(basename "$p" .patch | cut -d- -f1)_sha256=$(sha256sum "$p" | cut -d' ' -f1)"
   done
@@ -93,4 +93,42 @@ lunch cm_e510-userdebug
 # Only the raw boot and system images are needed: the recovery partition keeps
 # the already verified ClockworkMod image, and the OTA zip/squisher step is not
 # used (the images are flashed with flash_image from CWM).
-make -j4 bootimage systemimage userdataimage
+#
+# The 230 MiB system partition is very tight.  If make_ext4fs reports
+# "failed to allocate ... out of space?", drop the largest purely optional data
+# files one at a time and re-package the tree that is already built instead of
+# throwing away the whole (2 hour) build.  Only files with no impact on booting
+# are listed, and whatever gets dropped is recorded in SYSTEMIMAGE_TRIM.txt and
+# in BUILDINFO.txt.
+PRODUCT_OUT=$(get_build_var PRODUCT_OUT)
+system_trim_optional=(
+  system/tts
+  system/lib/libpdfium.so
+  system/fonts/DroidSansFallback.ttf
+)
+: > /cm12/SYSTEMIMAGE_TRIM.txt
+set +e
+make -j4 bootimage systemimage userdataimage 2>&1 | tee /tmp/build.log
+build_rc=${PIPESTATUS[0]}
+if [ "$build_rc" -ne 0 ] && grep -q "out of space" /tmp/build.log; then
+  echo "system image overflowed; trimming optional files and re-packaging"
+  i=0
+  while :; do
+    if make -j4 systemimage-nodeps; then break; fi
+    if [ "$i" -ge "${#system_trim_optional[@]}" ]; then
+      echo "system image still does not fit"
+      exit 1
+    fi
+    item=${system_trim_optional[$i]}
+    echo "dropping /$item"
+    echo "/$item" >> /cm12/SYSTEMIMAGE_TRIM.txt
+    rm -rf "$PRODUCT_OUT/$item"
+    i=$((i + 1))
+  done
+  make -j4 bootimage userdataimage
+elif [ "$build_rc" -ne 0 ]; then
+  exit "$build_rc"
+fi
+set -e
+test -f "$PRODUCT_OUT/system.img"
+echo "systemimage_trimmed_files=$(paste -sd, /cm12/SYSTEMIMAGE_TRIM.txt)" >> /cm12/BUILDINFO.txt

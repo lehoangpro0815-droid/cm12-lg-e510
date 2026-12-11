@@ -65,14 +65,26 @@ for reproducibility as well:
 * `patches/vendor/0002-telephony-drop-whisperpush-soundrecorder.patch` removes
   `WhisperPush` (the discontinued CM encrypted-SMS service) and
   `SoundRecorder` from `vendor/cm/config/telephony.mk`.
-* `patches/build/0001-core-drop-unneeded-packages.patch` removes `Browser`,
-  `Calendar`, `Email`, `Exchange2`, `PicoTts` and `PrintSpooler` from
-  `build/target/product/core.mk`.  `device/lge/msm7x27-common` inherits
-  `full_base_telephony.mk`, so those AOSP core packages are always built;
-  after dexpreopt `Email` and `Exchange2` alone take ~20 MiB, which is what
-  makes the image overflow the E510's 230 MiB system partition.  `Browser`
-  (and `HTMLViewer`) cannot work on this build anyway because there is no
-  WebView package.
+* `patches/build/0001-core-drop-unneeded-packages.patch` removes `BasicDreams`,
+  `Browser`, `Calculator`, `Calendar`, `Email`, `Exchange2`, `PicoTts` and
+  `PrintSpooler` from `build/target/product/core.mk`, `Gallery2` from
+  `build/target/product/generic_no_telephony.mk`, and the Pico TTS language
+  packs (which land in `/system/tts`, ~6 MiB) from
+  `build/target/product/full_base.mk`.  `device/lge/msm7x27-common` inherits
+  `full_base_telephony.mk`, so those AOSP packages are always built; after
+  dexpreopt `Email` and `Exchange2` alone take ~20 MiB, which is what makes
+  the image overflow the E510's 230 MiB system partition.  `Browser` (and
+  `HTMLViewer`) cannot work on this build anyway because there is no WebView
+  package.
+* `patches/build/0002-dex2oat-use-interpret-only-filter.patch` adds
+  `--compiler-filter=interpret-only` to the `dex2oat` invocations in
+  `build/core/dex_preopt_libart.mk` (app odex) and
+  `build/core/dex_preopt_libart_boot.mk` (boot.oat/boot.art).  With the
+  default `speed` filter the prebuilt ART image and odex files alone occupy
+  ~180 MiB, far more than the whole system partition; `interpret-only` keeps
+  the dex code and runs it in the interpreter, so the prebuilt files are small
+  enough to fit and the system still boots.  This is a size/performance
+  trade-off, not a functional change.
 
 `BUILDINFO.txt` records the frameworks/base, vendor/cm and build repositories,
 commits, patch lists and hashes, and `frameworks-base.patch`,
@@ -112,8 +124,9 @@ vendor_cm_local_changes=1
 build_repo=https://github.com/androidarmv6/android_build
 build_branch=cm-12.0
 build_commit=<full 40-character SHA-1>
-build_patches=patches/build/0001-core-drop-unneeded-packages.patch
-build_patch_0001_sha256=<sha256 of the build patch>
+build_patches=patches/build/0001-core-drop-unneeded-packages.patch patches/build/0002-dex2oat-use-interpret-only-filter.patch
+build_patch_0001_sha256=<sha256 of the build package-trim patch>
+build_patch_0002_sha256=<sha256 of the dex2oat filter patch>
 build_local_changes=1
 ```
 
@@ -153,6 +166,19 @@ built from the same kernel tree.
 * `.github/workflows/build.yml` – CI entry point
 * `scripts/build-in-container.sh` – the exact commands used inside `ubuntu:14.04`
 * `scripts/verify-images.py` – image size / header checks
+
+If `make_ext4fs` reports that the system image does not fit, the build script
+drops the following files from the already built tree, in this order, until the
+image fits, and re-packages it with `make systemimage-nodeps`:
+
+1. `/system/tts` (Pico TTS language packs; already dropped by
+   `patches/build/0001-...` on current builds)
+2. `/system/lib/libpdfium.so` (PDF rendering only; no PDF viewer is shipped)
+3. `/system/fonts/DroidSansFallback.ttf` (CJK fallback glyphs)
+
+Nothing else is removed, the device still boots, and `SYSTEMIMAGE_TRIM.txt` in
+the artifact plus the `systemimage_trimmed_files=` line in `BUILDINFO.txt`
+record exactly which of these files is missing from a published image.
 
 The CI build records the commit of the device tree repository as
 `device_tree_commit` in `BUILDINFO.txt`, so the build scripts and device

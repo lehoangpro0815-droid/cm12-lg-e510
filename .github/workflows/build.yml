@@ -113,8 +113,17 @@ jobs:
           # AOSP core package list is what makes the image too big for this
           # device: Email and Exchange2 alone are ~20 MiB after dexpreopt,
           # Browser/HTMLViewer cannot work without a WebView, and Calendar,
-          # PicoTts and PrintSpooler are optional.  That list lives in the
-          # (Apache-2.0) build/ repo; the patch is published here too.
+          # Gallery2, PicoTts and PrintSpooler are optional.  The same patch
+          # also drops the Pico TTS language packs (6 MiB) that full_base.mk
+          # copies into /system/tts.  That list lives in the (Apache-2.0)
+          # build/ repo; the patches are published here too.
+          #
+          # 0002 compiles the prebuilt oat/odex files with
+          # --compiler-filter=interpret-only.  A 5.0 ART image compiled with
+          # the default "speed" filter is ~180 MiB of boot.oat/odex alone,
+          # which cannot fit in 230 MiB; interpret-only keeps the dex code
+          # and runs it in the interpreter, so the image is small enough and
+          # still boots.
           for p in "$GITHUB_WORKSPACE"/patches/build/*.patch; do
             git -C cm12/build apply --verbose "$p"
           done
@@ -138,10 +147,14 @@ jobs:
           test -d "$OUT/system" || exit 0
           echo "--- total ---"
           du -sk "$OUT"/system
+          du -sb "$OUT"/system
+          echo "--- file count / apparent size ---"
+          find "$OUT"/system -type f | wc -l
+          du -sk --apparent-size "$OUT"/system
           echo "--- top-level dirs ---"
           du -sk "$OUT"/system/* | sort -n | tail -20
-          echo "--- largest files ---"
-          find "$OUT"/system -type f -size +300k -printf '%s %p\n' | sort -n | tail -30
+          echo "--- files over 1 MiB ---"
+          find "$OUT"/system -type f -size +1M -printf '%s %p\n' | sort -n
 
       - name: Verify images
         run: |
@@ -177,4 +190,5 @@ jobs:
             cm12/frameworks-base.patch
             cm12/vendor-cm.patch
             cm12/build.patch
+            cm12/SYSTEMIMAGE_TRIM.txt
           if-no-files-found: error
