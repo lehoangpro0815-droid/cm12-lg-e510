@@ -42,6 +42,13 @@ ClockworkMod 5.0.2.8 image in `mtd2`.  The product therefore sets
   `PacProcessor` makefiles and the unused `chromium-libpac` makefile instead.
   Apps that need WebView, and PAC proxy support, will not work yet.
 * Recovery is not part of this build; the CWM image in `mtd2` stays.
+* The 230 MiB system partition is tight after dexpreopt.  The product uses
+  `vendor/cm/config/tiny.mk`, `MINIMAL_FONT_FOOTPRINT` (Roboto weights become
+  symlinks) and the published `patches/` drop optional packages: `Email`,
+  `Exchange2`, `Calendar`, `PicoTts`, `PrintSpooler`, `WhisperPush`,
+  `SoundRecorder`, `Browser`, and the `openvpn`/`mke2fs`/`tune2fs`/exfat/ntfs
+  tools.  `Settings`, `SystemUI`, `Mms`, `Dialer`, `Contacts`, `Camera2`,
+  `Gallery2`, `LatinIME`, `Trebuchet`, `CMFileManager` and `e2fsck` stay.
 
 ## Building
 

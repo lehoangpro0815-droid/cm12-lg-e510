@@ -1,0 +1,16 @@
+--- a/config/telephony.mk
++++ b/config/telephony.mk
+@@ -14,12 +14,7 @@
+ PRODUCT_PACKAGES += \
+     Mms \
+     Stk \
+-    CellBroadcastReceiver \
+-    WhisperPush
+-
+-# Mms depends on SoundRecorder for recorded audio messages
+-PRODUCT_PACKAGES += \
+-    SoundRecorder
++    CellBroadcastReceiver
+ 
+ # Default ringtone
+ PRODUCT_PROPERTY_OVERRIDES += \

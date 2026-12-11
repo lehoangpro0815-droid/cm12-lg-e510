@@ -76,6 +76,15 @@ test ! -d device/lge/e510/e510
   done
   echo "vendor_cm_local_changes=$(git -C vendor/cm status --porcelain | wc -l)"
   git -C vendor/cm diff > /cm12/vendor-cm.patch
+  echo "build_repo=$(git -C build config --get remote.origin.url)"
+  echo "build_branch=cm-12.0"
+  echo "build_commit=$(git -C build rev-parse HEAD)"
+  echo "build_patches=patches/build/0001-core-drop-unneeded-packages.patch"
+  for p in /patches/build/*.patch; do
+    echo "build_patch_$(basename "$p" .patch | cut -d- -f1)_sha256=$(sha256sum "$p" | cut -d' ' -f1)"
+  done
+  echo "build_local_changes=$(git -C build status --porcelain | wc -l)"
+  git -C build diff > /cm12/build.patch
 } > /cm12/BUILDINFO.txt
 
 . build/envsetup.sh

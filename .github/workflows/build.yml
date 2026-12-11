@@ -109,6 +109,16 @@ jobs:
             git -C cm12/vendor/cm apply --verbose "$p"
           done
 
+          # device/lge/msm7x27-common inherits full_base_telephony.mk, so the
+          # AOSP core package list is what makes the image too big for this
+          # device: Email and Exchange2 alone are ~20 MiB after dexpreopt,
+          # Browser/HTMLViewer cannot work without a WebView, and Calendar,
+          # PicoTts and PrintSpooler are optional.  That list lives in the
+          # (Apache-2.0) build/ repo; the patch is published here too.
+          for p in "$GITHUB_WORKSPACE"/patches/build/*.patch; do
+            git -C cm12/build apply --verbose "$p"
+          done
+
       - name: Build boot and system images
         run: |
           set -euxo pipefail
@@ -166,4 +176,5 @@ jobs:
             cm12/kernel.patch
             cm12/frameworks-base.patch
             cm12/vendor-cm.patch
+            cm12/build.patch
           if-no-files-found: error

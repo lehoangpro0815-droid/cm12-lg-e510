@@ -62,10 +62,21 @@ for reproducibility as well:
   `vendor/cm/config/tiny.mk`; together with using `tiny.mk` instead of
   `mini.mk`, this keeps the system image inside the E510's 230 MiB partition.
   `e2fsck`, `bash`, `lsof`, `Trebuchet` and `CMFileManager` are kept.
+* `patches/vendor/0002-telephony-drop-whisperpush-soundrecorder.patch` removes
+  `WhisperPush` (the discontinued CM encrypted-SMS service) and
+  `SoundRecorder` from `vendor/cm/config/telephony.mk`.
+* `patches/build/0001-core-drop-unneeded-packages.patch` removes `Browser`,
+  `Calendar`, `Email`, `Exchange2`, `PicoTts` and `PrintSpooler` from
+  `build/target/product/core.mk`.  `device/lge/msm7x27-common` inherits
+  `full_base_telephony.mk`, so those AOSP core packages are always built;
+  after dexpreopt `Email` and `Exchange2` alone take ~20 MiB, which is what
+  makes the image overflow the E510's 230 MiB system partition.  `Browser`
+  (and `HTMLViewer`) cannot work on this build anyway because there is no
+  WebView package.
 
-`BUILDINFO.txt` records the frameworks/base and vendor/cm repositories,
-commits, patch lists and hashes, and `frameworks-base.patch` /
-`vendor-cm.patch` are uploaded next to `kernel.patch`.
+`BUILDINFO.txt` records the frameworks/base, vendor/cm and build repositories,
+commits, patch lists and hashes, and `frameworks-base.patch`,
+`vendor-cm.patch` and `build.patch` are uploaded next to `kernel.patch`.
 
 ### Exact commit
 
@@ -98,6 +109,12 @@ vendor_cm_commit=<full 40-character SHA-1>
 vendor_cm_patches=patches/vendor/0001-tiny-drop-unneeded-packages.patch
 vendor_cm_patch_0001_sha256=<sha256 of the vendor patch>
 vendor_cm_local_changes=1
+build_repo=https://github.com/androidarmv6/android_build
+build_branch=cm-12.0
+build_commit=<full 40-character SHA-1>
+build_patches=patches/build/0001-core-drop-unneeded-packages.patch
+build_patch_0001_sha256=<sha256 of the build patch>
+build_local_changes=1
 ```
 
 `kernel_local_changes=5` is expected: the only differences from the upstream
