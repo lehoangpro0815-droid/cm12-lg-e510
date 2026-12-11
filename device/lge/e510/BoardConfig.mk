@@ -28,6 +28,12 @@ TARGET_KERNEL_CONFIG := cyanogenmod_e510_defconfig
 #   mtd2 recovery 0x00500000
 #   mtd8 cache    0x04000000
 #   mtd9 userdata 0x09f80000
+# This device keeps CWM 5.0.2.8 on the recovery partition and only CM12's
+# boot/system/userdata images are installed, so do not build a CM recovery.
+# Besides being unused, building it drags in ota_keys (dumpkey.jar) and the
+# recovery-from-boot patch that the system image size check depends on.
+TARGET_NO_RECOVERY := true
+
 BOARD_BOOTIMAGE_PARTITION_SIZE     := 0x00440000
 BOARD_RECOVERYIMAGE_PARTITION_SIZE := 0x00500000
 BOARD_SYSTEMIMAGE_PARTITION_SIZE   := 0x0e600000

@@ -17,8 +17,8 @@ CI builds and publishes only the raw images that are flashed onto the phone:
 | `images.sha256` | – | checksums |
 
 Recovery is **not** rebuilt: the phone keeps its already verified
-ClockworkMod 5.0.2.8 image in `mtd2`.  That is why the product sets
-`TARGET_NO_SEPARATE_RECOVERY`.
+ClockworkMod 5.0.2.8 image in `mtd2`.  The product therefore sets
+`TARGET_NO_RECOVERY`.
 
 ## Device differences vs P500
 
