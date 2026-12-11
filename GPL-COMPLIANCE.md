@@ -56,10 +56,12 @@ for reproducibility as well:
   CyanogenMod Telephony and Dialer apps reference it, so `TeleService` does
   not compile without it.
 * `patches/vendor/0001-tiny-drop-unneeded-packages.patch` removes optional
-  packages (`Launcher3`, live wallpapers, `CMUpdater`, `HwaSettings`,
-  `PermissionsManager`) from `vendor/cm/config/tiny.mk`; together with using
-  `tiny.mk` instead of `mini.mk`, this keeps the system image inside the
-  E510's 230 MiB partition.
+  packages (`BasicDreams`, `Launcher3`, live wallpapers, `CMUpdater`,
+  `HwaSettings`, `PermissionsManager`) and the filesystem/`openvpn` tools
+  (`openvpn`, `mke2fs`, `tune2fs`, exfat and ntfs tools) from
+  `vendor/cm/config/tiny.mk`; together with using `tiny.mk` instead of
+  `mini.mk`, this keeps the system image inside the E510's 230 MiB partition.
+  `e2fsck`, `bash`, `lsof`, `Trebuchet` and `CMFileManager` are kept.
 
 `BUILDINFO.txt` records the frameworks/base and vendor/cm repositories,
 commits, patch lists and hashes, and `frameworks-base.patch` /

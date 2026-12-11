@@ -1,9 +1,10 @@
 --- a/config/tiny.mk
 +++ b/config/tiny.mk
-@@ -143,20 +143,14 @@
+@@ -142,21 +142,14 @@
+ 
  # Optional CM packages
  PRODUCT_PACKAGES += \
-     Basic \
+-    Basic \
 -    libemoji \
 -    LiveWallpapers \
 -    LiveWallpapersPicker
@@ -23,3 +24,22 @@
  
  # CM Hardware Abstraction Framework
  PRODUCT_PACKAGES += \
+@@ -166,17 +159,9 @@
+ # Extra tools in CM
+ PRODUCT_PACKAGES += \
+     libsepol \
+-    openvpn \
+     e2fsck \
+-    mke2fs \
+-    tune2fs \
+     bash \
+-    lsof \
+-    mount.exfat \
+-    fsck.exfat \
+-    mkfs.exfat \
+-    ntfsfix \
+-    ntfs-3g
++    lsof
+ 
+ # Openssh
+ #PRODUCT_PACKAGES += \
